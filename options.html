@@ -486,44 +486,5 @@
   </div>
 
   <script src="options.js"></script>
-  <script>
-    // Tab switching logic
-    document.querySelectorAll('.tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        const targetTab = tab.dataset.tab;
-        
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        
-        tab.classList.add('active');
-        document.getElementById(targetTab + '-content').classList.add('active');
-      });
-    });
-
-    // File upload UI
-    document.getElementById('resumeUploadBox').addEventListener('click', () => {
-      document.getElementById('resumeInput').click();
-    });
-
-    document.getElementById('coverLetterUploadBox').addEventListener('click', () => {
-      document.getElementById('coverLetterInput').click();
-    });
-
-    document.getElementById('resumeInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        document.getElementById('resumeStatus').textContent = `✓ ${file.name}`;
-        document.getElementById('resumeUploadBox').classList.add('has-file');
-      }
-    });
-
-    document.getElementById('coverLetterInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        document.getElementById('coverLetterStatus').textContent = `✓ ${file.name}`;
-        document.getElementById('coverLetterUploadBox').classList.add('has-file');
-      }
-    });
-  </script>
 </body>
 </html>

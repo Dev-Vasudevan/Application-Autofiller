@@ -193,10 +193,91 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   
   // Set up event listeners
-  document.getElementById('saveProfile')?.addEventListener('click', handleSaveProfile);
+  // Personal Info save button
+  const savePersonalInfoBtn = document.getElementById('savePersonalInfo');
+  if (savePersonalInfoBtn) {
+    savePersonalInfoBtn.addEventListener('click', handleSavePersonalInfo);
+    console.log('✓ Save Personal Info button listener attached');
+  } else {
+    console.error('❌ Save Personal Info button not found!');
+  }
+  
+  // Work History save button
+  const saveWorkBtn = document.getElementById('saveWorkHistory');
+  if (saveWorkBtn) {
+    saveWorkBtn.addEventListener('click', handleSaveWorkHistory);
+    console.log('✓ Save Work History button listener attached');
+  }
+  
+  // Education save button
+  const saveEducationBtn = document.getElementById('saveEducation');
+  if (saveEducationBtn) {
+    saveEducationBtn.addEventListener('click', handleSaveEducation);
+    console.log('✓ Save Education button listener attached');
+  }
+  
+  // API Settings save button
+  const saveApiBtn = document.getElementById('saveApiSettings');
+  if (saveApiBtn) {
+    saveApiBtn.addEventListener('click', handleSaveApiSettings);
+    console.log('✓ Save API Settings button listener attached');
+  }
+  
+  // Files save button
+  const saveFilesBtn = document.getElementById('saveFiles');
+  if (saveFilesBtn) {
+    saveFilesBtn.addEventListener('click', handleSaveFiles);
+    console.log('✓ Save Files button listener attached');
+  }
+  
+  // Test API button
+  const testApiBtn = document.getElementById('testApiKey');
+  if (testApiBtn) {
+    testApiBtn.addEventListener('click', handleTestApiKey);
+    console.log('✓ Test API button listener attached');
+  }
+  
   document.getElementById('exportProfile')?.addEventListener('click', exportProfile);
   document.getElementById('importProfile')?.addEventListener('change', handleImportProfile);
   document.getElementById('clearProfile')?.addEventListener('click', handleClearProfile);
+  
+  // Tab switching logic
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const targetTab = tab.dataset.tab;
+      
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      
+      tab.classList.add('active');
+      document.getElementById(targetTab + '-content').classList.add('active');
+    });
+  });
+  
+  // File upload UI
+  document.getElementById('resumeUploadBox')?.addEventListener('click', () => {
+    document.getElementById('resumeInput').click();
+  });
+  
+  document.getElementById('coverLetterUploadBox')?.addEventListener('click', () => {
+    document.getElementById('coverLetterInput').click();
+  });
+  
+  document.getElementById('resumeInput')?.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      document.getElementById('resumeStatus').textContent = `✓ ${file.name}`;
+      document.getElementById('resumeUploadBox').classList.add('has-file');
+    }
+  });
+  
+  document.getElementById('coverLetterInput')?.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      document.getElementById('coverLetterStatus').textContent = `✓ ${file.name}`;
+      document.getElementById('coverLetterUploadBox').classList.add('has-file');
+    }
+  });
 });
 
 /**
@@ -232,16 +313,207 @@ function populateForm(profile) {
 }
 
 /**
- * Handles the save profile button click
+ * Handles saving personal information
  */
-async function handleSaveProfile() {
-  const profileData = collectFormData();
-  const success = await saveUserProfile(profileData);
+async function handleSavePersonalInfo() {
+  console.log('💾 Saving personal info...');
   
-  if (success) {
-    showNotification('Profile saved successfully!', 'success');
-  } else {
-    showNotification('Error saving profile', 'error');
+  try {
+    // Get existing profile or create new one
+    let profile = await getUserProfile() || {};
+    
+    // Update personal info section
+    profile.personalInfo = {
+      firstName: document.getElementById('firstName')?.value || '',
+      middleName: document.getElementById('middleName')?.value || '',
+      lastName: document.getElementById('lastName')?.value || '',
+      email: document.getElementById('email')?.value || '',
+      phone: document.getElementById('phone')?.value || '',
+      linkedInURL: document.getElementById('linkedInURL')?.value || '',
+      portfolioURL: document.getElementById('portfolioURL')?.value || '',
+      githubURL: document.getElementById('githubURL')?.value || '',
+      website: document.getElementById('website')?.value || ''
+    };
+    
+    // Update address section
+    profile.address = {
+      street: document.getElementById('street')?.value || '',
+      street2: document.getElementById('street2')?.value || '',
+      city: document.getElementById('city')?.value || '',
+      state: document.getElementById('state')?.value || '',
+      zipCode: document.getElementById('zipCode')?.value || '',
+      country: document.getElementById('country')?.value || ''
+    };
+    
+    // Save to storage
+    const success = await saveUserProfile(profile);
+    
+    if (success) {
+      console.log('✅ Personal info saved successfully!');
+      showNotification('✓ Personal information saved successfully!', 'success');
+    } else {
+      console.error('❌ Failed to save personal info');
+      showNotification('✗ Error saving personal information', 'error');
+    }
+  } catch (error) {
+    console.error('❌ Error in handleSavePersonalInfo:', error);
+    showNotification('✗ Error: ' + error.message, 'error');
+  }
+}
+
+/**
+ * Handles saving work history
+ */
+async function handleSaveWorkHistory() {
+  console.log('💾 Saving work history...');
+  
+  try {
+    let profile = await getUserProfile() || {};
+    profile.workHistory = collectWorkHistory();
+    
+    const success = await saveUserProfile(profile);
+    
+    if (success) {
+      console.log('✅ Work history saved!');
+      showNotification('✓ Work history saved successfully!', 'success');
+    } else {
+      showNotification('✗ Error saving work history', 'error');
+    }
+  } catch (error) {
+    console.error('❌ Error saving work history:', error);
+    showNotification('✗ Error: ' + error.message, 'error');
+  }
+}
+
+/**
+ * Handles saving education
+ */
+async function handleSaveEducation() {
+  console.log('💾 Saving education...');
+  
+  try {
+    let profile = await getUserProfile() || {};
+    profile.education = collectEducation();
+    
+    const success = await saveUserProfile(profile);
+    
+    if (success) {
+      console.log('✅ Education saved!');
+      showNotification('✓ Education saved successfully!', 'success');
+    } else {
+      showNotification('✗ Error saving education', 'error');
+    }
+  } catch (error) {
+    console.error('❌ Error saving education:', error);
+    showNotification('✗ Error: ' + error.message, 'error');
+  }
+}
+
+/**
+ * Handles saving API settings
+ */
+async function handleSaveApiSettings() {
+  console.log('💾 Saving API settings...');
+  
+  try {
+    const apiKey = document.getElementById('apiKey')?.value || '';
+    const apiEndpoint = document.getElementById('apiEndpoint')?.value || 'openai';
+    
+    if (!apiKey) {
+      showNotification('⚠️ Please enter an API key', 'error');
+      return;
+    }
+    
+    await chrome.storage.local.set({
+      apiKey: apiKey,
+      apiEndpoint: apiEndpoint
+    });
+    
+    console.log('✅ API settings saved!');
+    showNotification('✓ API settings saved successfully!', 'success');
+  } catch (error) {
+    console.error('❌ Error saving API settings:', error);
+    showNotification('✗ Error: ' + error.message, 'error');
+  }
+}
+
+/**
+ * Handles saving files
+ */
+async function handleSaveFiles() {
+  console.log('💾 Saving files...');
+  
+  try {
+    let profile = await getUserProfile() || {};
+    
+    // Initialize files object if it doesn't exist
+    if (!profile.files) {
+      profile.files = {};
+    }
+    
+    // File handling is done through separate upload handlers
+    // This just saves the profile structure
+    const success = await saveUserProfile(profile);
+    
+    if (success) {
+      console.log('✅ Files configuration saved!');
+      showNotification('✓ Files saved successfully!', 'success');
+    } else {
+      showNotification('✗ Error saving files', 'error');
+    }
+  } catch (error) {
+    console.error('❌ Error saving files:', error);
+    showNotification('✗ Error: ' + error.message, 'error');
+  }
+}
+
+/**
+ * Tests the API key connection
+ */
+async function handleTestApiKey() {
+  console.log('🧪 Testing API connection...');
+  
+  try {
+    const apiKey = document.getElementById('apiKey')?.value || '';
+    const apiEndpoint = document.getElementById('apiEndpoint')?.value || 'openai';
+    
+    if (!apiKey) {
+      showNotification('⚠️ Please enter an API key first', 'error');
+      return;
+    }
+    
+    showNotification('🔄 Testing API connection...', 'info');
+    
+    // Simple test - try to make a minimal API call
+    let response;
+    if (apiEndpoint === 'openai') {
+      response = await fetch('https://api.openai.com/v1/models', {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${apiKey}`
+        }
+      });
+    } else if (apiEndpoint === 'anthropic') {
+      // Anthropic doesn't have a simple models endpoint, so we'll just validate format
+      if (apiKey.startsWith('sk-ant-')) {
+        showNotification('✓ API key format looks valid!', 'success');
+        return;
+      } else {
+        showNotification('⚠️ Anthropic keys should start with "sk-ant-"', 'error');
+        return;
+      }
+    }
+    
+    if (response.ok) {
+      console.log('✅ API connection successful!');
+      showNotification('✓ API connection successful!', 'success');
+    } else {
+      console.error('❌ API connection failed:', response.status);
+      showNotification(`✗ API Error: ${response.status} - Check your API key`, 'error');
+    }
+  } catch (error) {
+    console.error('❌ Error testing API:', error);
+    showNotification('✗ Error: ' + error.message, 'error');
   }
 }
 
